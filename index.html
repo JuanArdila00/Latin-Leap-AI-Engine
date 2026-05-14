@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Salto · AI Sourcing Engine for Latin Leap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0A0A;
+    --surface:#121212;
+    --surface-2:#181818;
+    --surface-3:#1F1F1F;
+    --border:rgba(255,255,255,0.07);
+    --border-strong:rgba(255,255,255,0.14);
+    --text:#FAFAF5;
+    --text-muted:#8A8A82;
+    --text-dim:#5C5C57;
+    --accent:#E85D2F;
+    --accent-soft:rgba(232,93,47,0.12);
+    --accent-2:#C9A86A;
+    --success:#5EE6A8;
+    --warning:#FFC757;
+    --danger:#FF6B6B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:var(--accent);color:#fff}
+  .serif{font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-0.02em}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+  /* Layout */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(10,10,10,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 24px;gap:24px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:600;font-size:18px;letter-spacing:-0.01em}
+  .logo-mark{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--accent);border-radius:6px;color:#fff;font-family:'Fraunces',serif;font-weight:700;font-size:14px}
+  .topbar nav{display:flex;gap:4px;margin-left:8px}
+  .topbar nav a{padding:6px 12px;border-radius:6px;font-size:13px;color:var(--text-muted);font-weight:500;transition:all .15s}
+  .topbar nav a:hover{color:var(--text);background:var(--surface-2)}
+  .topbar nav a.active{color:var(--text);background:var(--surface-2)}
+  .topbar .spacer{flex:1}
+  .topbar .lang{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:6px;font-size:11px;font-weight:600}
+  .topbar .lang button{padding:4px 8px;border-radius:4px;color:var(--text-muted)}
+  .topbar .lang button.active{background:var(--surface-3);color:var(--text)}
+  .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E85D2F,#C9A86A);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+
+  /* Hero */
+  .hero{padding:40px 32px 24px;border-bottom:1px solid var(--border)}
+  .hero-inner{max-width:1400px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+  .hero h1{font-family:'Fraunces',serif;font-weight:500;font-size:42px;letter-spacing:-0.03em;line-height:1.05;max-width:680px}
+  .hero h1 em{font-style:italic;color:var(--accent);font-weight:500}
+  .hero p{color:var(--text-muted);margin-top:12px;max-width:560px;font-size:14px}
+  .hero-actions{display:flex;gap:10px;align-items:center}
+  .btn{padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#FF6B3A;transform:translateY(-1px);box-shadow:0 8px 24px -8px rgba(232,93,47,0.5)}
+  .btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong)}
+  .btn-secondary:hover{background:var(--surface-3)}
+
+  /* Metrics row */
+  .metrics{max-width:1400px;margin:24px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .metric{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .metric-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+  .metric-val{font-family:'Fraunces',serif;font-size:28px;font-weight:500;margin-top:6px;letter-spacing:-0.02em}
+  .metric-sub{font-size:11px;color:var(--success);margin-top:4px;font-weight:500}
+  .metric-sub.danger{color:var(--danger)}
+
+  /* Main */
+  .main{max-width:1400px;margin:0 auto;padding:24px 32px 64px;display:grid;grid-template-columns:260px 1fr;gap:24px}
+  .sidebar{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+  .sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600;margin:18px 0 8px;padding:0 4px}
+  .sidebar h3:first-child{margin-top:0}
+  .filter-group{display:flex;flex-direction:column;gap:2px}
+  .filter-opt{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .12s}
+  .filter-opt:hover{background:var(--surface-2);color:var(--text)}
+  .filter-opt.active{background:var(--surface-2);color:var(--text)}
+  .filter-opt input{display:none}
+  .filter-opt .count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim)}
+
+  /* Feed */
+  .feed-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px}
+  .search-wrap{flex:1;position:relative}
+  .search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px 10px 38px;color:var(--text);font-family:inherit;font-size:13px;transition:all .15s}
+  .search-wrap input:focus{outline:none;border-color:var(--accent);background:var(--surface-2)}
+  .search-wrap input::placeholder{color:var(--text-dim)}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);width:16px;height:16px}
+  .ai-hint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;background:var(--surface-3);padding:2px 6px;border-radius:4px;border:1px solid var(--border)}
+  .sort-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:inherit;cursor:pointer}
+
+  /* Startup cards */
+  .startup-grid{display:flex;flex-direction:column;gap:8px}
+  .startup-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:grid;grid-template-columns:48px 1fr auto;gap:16px;cursor:pointer;transition:all .15s;position:relative}
+  .startup-card:hover{background:var(--surface-2);border-color:var(--border-strong);transform:translateY(-1px)}
+  .startup-card.is-new{box-shadow:0 0 0 1px rgba(232,93,47,0.4),0 8px 24px -12px rgba(232,93,47,0.3);animation:slideIn .5s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .startup-logo{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#fff;flex-shrink:0}
+  .startup-body h2{font-size:16px;font-weight:600;letter-spacing:-0.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:2px 7px;border-radius:4px;border:1px solid var(--border-strong);color:var(--text-muted)}
+  .badge.new{background:var(--accent);color:#fff;border-color:var(--accent);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,93,47,0.5)}50%{box-shadow:0 0 0 6px rgba(232,93,47,0)}}
+  .badge.sector{background:var(--surface-3);color:var(--text)}
+  .startup-meta{display:flex;gap:14px;margin-top:6px;color:var(--text-muted);font-size:12px;align-items:center;flex-wrap:wrap}
+  .startup-meta span{display:inline-flex;align-items:center;gap:4px}
+  .startup-desc{margin-top:8px;color:var(--text-muted);font-size:13px;line-height:1.55;max-width:700px}
+  .analog{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent-2);font-family:'JetBrains Mono',monospace;background:rgba(201,168,106,0.08);padding:4px 8px;border-radius:6px;border:1px solid rgba(201,168,106,0.2)}
+  .score-block{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:88px}
+  .score-circle{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:20px;font-weight:600;position:relative}
+  .score-circle svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .score-circle .v{position:relative;z-index:1}
+  .score-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+
+  /* Drawer */
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
+  .drawer-backdrop.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,92vw);background:var(--bg);border-left:1px solid var(--border);z-index:100;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .drawer-head{padding:24px 28px 0;display:flex;align-items:flex-start;gap:16px}
+  .drawer-close{margin-left:auto;width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);background:var(--surface-2)}
+  .drawer-close:hover{color:var(--text);background:var(--surface-3)}
+  .drawer-body{padding:24px 28px 48px}
+  .drawer-body h1{font-family:'Fraunces',serif;font-weight:600;font-size:28px;letter-spacing:-0.02em;line-height:1.15}
+  .drawer-body h3{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:600;margin:24px 0 10px}
+  .drawer-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .drawer-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .fact{}
+  .fact-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+  .fact-val{font-size:14px;color:var(--text);margin-top:3px;font-weight:500}
+  .memo{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;font-size:13px;line-height:1.7;color:var(--text)}
+  .memo p+p{margin-top:10px}
+  .memo strong{color:var(--accent-2)}
+  .signal-list{display:flex;flex-direction:column;gap:8px}
+  .signal{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:13px}
+  .signal .icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;margin-top:1px}
+  .signal.pos .icon{background:rgba(94,230,168,0.15);color:var(--success)}
+  .signal.neg .icon{background:rgba(255,107,107,0.15);color:var(--danger)}
+  .signal.neu .icon{background:rgba(255,199,87,0.15);color:var(--warning)}
+  .score-breakdown{display:flex;flex-direction:column;gap:10px}
+  .score-row{display:grid;grid-template-columns:160px 1fr 40px;align-items:center;gap:12px;font-size:13px}
+  .score-row .lbl{color:var(--text-muted);font-size:12px}
+  .score-bar{height:6px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+  .score-bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:3px}
+  .score-row .pct{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;color:var(--text)}
+  .ai-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);font-family:'JetBrains Mono',monospace;background:var(--accent-soft);padding:4px 8px;border-radius:6px;border:1px solid rgba(232,93,47,0.25);margin-left:8px}
+  .drawer-actions{display:flex;gap:8px;margin-top:24px}
+  .drawer-actions .btn{flex:1;justify-content:center}
+
+  /* Discovery overlay */
+  .discovery-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+  .discovery-overlay.open{opacity:1;pointer-events:auto}
+  .discovery-panel{width:min(620px,92vw);background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:28px;box-shadow:0 30px 80px -20px rgba(232,93,47,0.25)}
+  .discovery-panel h2{font-family:'Fraunces',serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+  .discovery-panel h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:blink 1s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  .discovery-panel .sub{color:var(--text-muted);font-size:13px;margin-top:6px}
+  .terminal{background:#070707;border:1px solid var(--border);border-radius:10px;margin-top:18px;padding:16px;height:280px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7}
+  .term-line{opacity:0;animation:fadeUp .3s ease forwards;color:var(--text-muted)}
+  .term-line.success{color:var(--success)}
+  .term-line.accent{color:var(--accent)}
+  .term-line.warn{color:var(--warning)}
+  .term-line.info{color:var(--text)}
+  .term-line .ts{color:var(--text-dim);margin-right:8px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .discovery-progress{display:flex;align-items:center;gap:10px;margin-top:18px}
+  .discovery-progress .bar{flex:1;height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden}
+  .discovery-progress .bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;transition:width .3s ease}
+  .discovery-progress .pct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);min-width:50px;text-align:right}
+
+  /* Score circle colors */
+  .score-90{color:var(--success)}
+  .score-80{color:var(--accent-2)}
+  .score-70{color:var(--warning)}
+  .score-low{color:var(--text-muted)}
+
+  /* Responsive */
+  @media (max-width: 880px){
+    .main{grid-template-columns:1fr;padding:16px}
+    .hero{padding:24px 16px}
+    .hero h1{font-size:30px}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .startup-card{grid-template-columns:40px 1fr;gap:12px;padding:14px}
+    .startup-card .score-block{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start}
+    .sidebar{position:static;max-height:none}
+    .topbar nav{display:none}
+  }
+
+  .empty{padding:80px 24px;text-align:center;color:var(--text-muted)}
+  .empty .serif{font-size:22px;color:var(--text);margin-bottom:6px}
+
+  .footer-note{max-width:1400px;margin:0 auto;padding:24px 32px;color:var(--text-dim);font-size:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .footer-note .demo{color:var(--accent-2);font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <span>Salto<span style="color:var(--text-muted);font-weight:400"> · Latin Leap</span></span>
+  </div>
+  <nav>
+    <a href="#" class="active" data-i18n="nav.discovery">Discovery</a>
+    <a href="#" data-i18n="nav.pipeline">Pipeline</a>
+    <a href="#" data-i18n="nav.insights">Insights</a>
+    <a href="#" data-i18n="nav.settings">Settings</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="lang" id="lang-toggle">
+    <button class="active" data-lang="en">EN</button>
+    <button data-lang="es">ES</button>
+  </div>
+  <div class="avatar" title="Juan">JA</div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1 class="serif" id="hero-title">AI-native sourcing for the next <em>generation</em> of Latin American founders.</h1>
+      <p id="hero-sub">Salto continuously scans the open web, accelerator batches, founder networks and funding signals across Mexico, Colombia, Chile and the Pacific Alliance — ranking every startup against the Latin Leap thesis in real time.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="run-discovery">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        <span id="btn-discover-text">Run Live Discovery</span>
+      </button>
+      <button class="btn btn-secondary" id="export-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <span id="btn-export-text">Export</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label" data-i18n="m1.l">Startups in coverage</div>
+      <div class="metric-val mono" id="m-total">—</div>
+      <div class="metric-sub" id="m1-sub">↑ 12 new this week</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label" data-i18n="m2.l">High-fit (score ≥ 85)</div>
+      <div class="metric-val mono" id="m-high">—</div>
+      <div class="metric-sub" id="m2-sub">↑ 4 since last scan</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label" data-i18n="m3.l">Coverage countries</div>
+      <div class="metric-val mono">11</div>
+      <div class="metric-sub" id="m3-sub">Pacific Alliance · LATAM</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label" data-i18n="m4.l">Last scan</div>
+      <div class="metric-val mono" id="m-last">live</div>
+      <div class="metric-sub" id="m4-sub">12 sources · auto-refresh on</div>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+  <aside class="sidebar">
+    <h3 data-i18n="f.country">Country</h3>
+    <div class="filter-group" id="filter-country"></div>
+
+    <h3 data-i18n="f.sector">Sector</h3>
+    <div class="filter-group" id="filter-sector"></div>
+
+    <h3 data-i18n="f.stage">Stage</h3>
+    <div class="filter-group" id="filter-stage"></div>
+
+    <h3 data-i18n="f.fit">Thesis fit</h3>
+    <div class="filter-group" id="filter-fit">
+      <label class="filter-opt"><input type="radio" name="fit" value="all" checked><span>All scores</span></label>
+      <label class="filter-opt"><input type="radio" name="fit" value="90"><span>≥ 90 (must-meet)</span></label>
+      <label class="filter-opt"><input type="radio" name="fit" value="80"><span>≥ 80 (strong fit)</span></label>
+      <label class="filter-opt"><input type="radio" name="fit" value="70"><span>≥ 70 (track)</span></label>
+    </div>
+
+    <h3 data-i18n="f.flags">Signals</h3>
+    <div class="filter-group" id="filter-signals">
+      <label class="filter-opt"><input type="checkbox" data-signal="ai"><span data-i18n="sig.ai">AI-native</span></label>
+      <label class="filter-opt"><input type="checkbox" data-signal="copycat"><span data-i18n="sig.copy">Asia/global analog</span></label>
+      <label class="filter-opt"><input type="checkbox" data-signal="hiring"><span data-i18n="sig.hire">Hiring surge</span></label>
+      <label class="filter-opt"><input type="checkbox" data-signal="raised"><span data-i18n="sig.raised">Recently raised</span></label>
+    </div>
+  </aside>
+
+  <section>
+    <div class="feed-header">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="search" placeholder="Search semantically — “Mexican fintechs with ex-Nubank founders”, “Chilean Plaid”, “healthtech AI Colombia”…">
+        <span class="ai-hint">⌘K · AI</span>
+      </div>
+      <select class="sort-select" id="sort">
+        <option value="score">Sort: Thesis fit</option>
+        <option value="new">Sort: Newest</option>
+        <option value="momentum">Sort: Momentum</option>
+        <option value="name">Sort: A–Z</option>
+      </select>
+    </div>
+    <div class="startup-grid" id="feed"></div>
+    <div class="empty" id="empty" style="display:none">
+      <div class="serif">No startups match these filters.</div>
+      <div>Try widening your criteria or run a live discovery scan.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer-note">
+  <span>Salto · AI sourcing engine for Latin Leap · v0.1 demo</span>
+  <span class="demo">12 active data sources · model: gpt-4o · thesis v3 · ES + EN</span>
+</footer>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="startup-logo" id="d-logo" style="width:56px;height:56px;font-size:22px"></div>
+    <div>
+      <h1 id="d-name">—</h1>
+      <div class="drawer-tags" id="d-tags"></div>
+    </div>
+    <button class="drawer-close" id="drawer-close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-facts" id="d-facts"></div>
+
+    <h3 data-i18n="d.memo">AI investment memo<span class="ai-pill">⚡ generated</span></h3>
+    <div class="memo" id="d-memo"></div>
+
+    <h3 data-i18n="d.score">Thesis-fit score breakdown</h3>
+    <div class="score-breakdown" id="d-breakdown"></div>
+
+    <h3 data-i18n="d.signals">Signals & flags</h3>
+    <div class="signal-list" id="d-signals"></div>
+
+    <h3 data-i18n="d.founders">Founders</h3>
+    <div class="signal-list" id="d-founders"></div>
+
+    <h3 data-i18n="d.sources">Sources & evidence</h3>
+    <div class="signal-list" id="d-sources"></div>
+
+    <div class="drawer-actions">
+      <button class="btn btn-primary" id="d-track">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span>Add to pipeline</span>
+      </button>
+      <button class="btn btn-secondary" id="d-intro">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+        <span>Draft intro email</span>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div class="discovery-overlay" id="discovery">
+  <div class="discovery-panel">
+    <h2 class="serif"><span class="dot"></span><span id="disc-title">Running live discovery</span></h2>
+    <div class="sub" id="disc-sub">Scanning 12 sources across Mexico, Colombia, Chile, Peru & Argentina…</div>
+    <div class="terminal" id="terminal"></div>
+    <div class="discovery-progress">
+      <div class="bar"><div class="fill" id="disc-fill"></div></div>
+      <div class="pct" id="disc-pct">0%</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA — Curated Latin LATAM startups (Spanish-speaking)
+// Stage/data approximated for demo; real names & sectors.
+// ============================================================
+const STARTUPS = [
+  // ---- Already in feed (visible on load) ----
+  {id:"toku",name:"Toku",country:"Chile",city:"Santiago",sector:"Fintech",sub:"Recurring payments",stage:"Seed",founded:2020,employees:42,website:"toku.la",logoColor:"#1F8FFF",desc:"Recurring payments + collections infrastructure for LATAM SMBs. Helping companies automate invoicing, dunning and reconciliation across local rails.",analog:"Stripe Billing · GoCardless",ai:true,copycat:true,hiring:true,raised:true,score:94,founders:[{name:"Cristina Etcheberry",bg:"ex-Cornershop ops, Stanford MBA"},{name:"Enzo Tamburini",bg:"ex-Mercado Libre, payments lead"}],signals:[{t:"pos",txt:"Raised $7.6M seed (Honey Island, FJ Labs) — Mar 2026"},{t:"pos",txt:"Headcount +180% YoY (LinkedIn)"},{t:"pos",txt:"Used by Cabify, Buk, Mantra — strong logos"},{t:"neu",txt:"Crowded space in Brazil; LATAM moat still defensible"}],traction:"$7.6M seed",new:false},
+  {id:"fintoc",name:"Fintoc",country:"Chile",city:"Santiago",sector:"Fintech",sub:"Open finance",stage:"Seed",founded:2020,employees:28,website:"fintoc.com",logoColor:"#7C5CFF",desc:"Plaid for Chile & Mexico. API for direct account-to-account payments and connectivity to LATAM banks — bypasses card networks.",analog:"Plaid · Truelayer · Belvo",ai:false,copycat:true,hiring:true,raised:true,score:92,founders:[{name:"Cristóbal Griffero",bg:"ex-Cornershop, Stanford CS"},{name:"Lukas Zorich",bg:"Stanford, ex-Asana"}],signals:[{t:"pos",txt:"Backed by YC W21, Kaszek, Propel"},{t:"pos",txt:"Just expanded to Mexico (Q1 2026)"},{t:"pos",txt:"Open banking regulation tailwind in MX/CL"},{t:"neu",txt:"Competing directly with Belvo (also LATAM)"}],traction:"$7M seed",new:false},
+  {id:"heru",name:"Heru",country:"Mexico",city:"CDMX",sector:"Fintech",sub:"Tax & gig benefits",stage:"Seed",founded:2021,employees:55,website:"heru.com",logoColor:"#FF7A45",desc:"Automated tax filing, accounting and benefits stack for freelancers and gig workers in Mexico. 200k+ workers automated their SAT compliance.",analog:"Keeper Tax · Found · Hellotax",ai:true,copycat:true,hiring:true,raised:true,score:91,founders:[{name:"Stefan de los Santos",bg:"ex-Konfío, INSEAD"},{name:"Mateo Jaramillo",bg:"ex-Clip, fintech ops"}],signals:[{t:"pos",txt:"$12M Series A led by 500 Global (Feb 2026)"},{t:"pos",txt:"AI tax assistant launched on WhatsApp"},{t:"pos",txt:"32% MoM revenue growth (TechCrunch)"},{t:"neu",txt:"Margin pressure from low fee model"}],traction:"$12M Series A",new:false},
+  {id:"yuno",name:"Yuno",country:"Colombia",city:"Bogotá",sector:"Fintech",sub:"Payment orchestration",stage:"Seed",founded:2021,employees:110,website:"y.uno",logoColor:"#3A86FF",desc:"Single API to access every payment method, anti-fraud and PSP across LATAM. Built by ex-Rappi payments team.",analog:"Spreedly · Primer.io",ai:false,copycat:true,hiring:true,raised:true,score:90,founders:[{name:"Juan Pablo Ortega",bg:"ex-Rappi (Head of Payments)"},{name:"Julián Núñez",bg:"ex-Rappi"}],signals:[{t:"pos",txt:"$25M seed extension (Andreessen, Kaszek)"},{t:"pos",txt:"Already processing for major LATAM merchants"},{t:"neu",txt:"Stage may be too advanced for pre-seed mandate"}],traction:"$25M seed ext.",new:false},
+  {id:"crabi",name:"Crabi",country:"Mexico",city:"Guadalajara",sector:"Fintech",sub:"Insurtech",stage:"Seed",founded:2019,employees:60,website:"crabi.com",logoColor:"#FFB938",desc:"Digital-first car insurance for Mexican drivers — instant quotes, telematics-based pricing and claims via app. ‘Lemonade for LATAM mobility’.",analog:"Lemonade · Root Insurance",ai:true,copycat:true,hiring:false,raised:true,score:88,founders:[{name:"Diego de Anda",bg:"ex-Quálitas, MIT"},{name:"Jorge Roca",bg:"actuarial science, ex-AXA"}],signals:[{t:"pos",txt:"Cleared regulator (CNSF) — moat"},{t:"pos",txt:"AI claims engine in production"},{t:"neu",txt:"Capital-intensive vs SaaS comps"}],traction:"$10M seed",new:false},
+  {id:"plenna",name:"Plenna",country:"Mexico",city:"CDMX",sector:"Healthtech",sub:"Women's health",stage:"Seed",founded:2021,employees:35,website:"plenna.mx",logoColor:"#E85D7F",desc:"Membership-based women's health clinics + telehealth for Mexico. Whole-cycle care from gyno to mental health, with subscription pricing.",analog:"Tia Clinic · Maven · Kindbody",ai:false,copycat:true,hiring:true,raised:true,score:87,founders:[{name:"Almudena de Tomas",bg:"ex-McKinsey, Harvard MBA"},{name:"Rocío Cárdenas",bg:"ex-Sofía, healthcare ops"}],signals:[{t:"pos",txt:"Backed by Cometa, Kaszek, Femsa Ventures"},{t:"pos",txt:"6 clinics open, +1 every 6 weeks"},{t:"pos",txt:"Strong NPS (78) in early cohort"},{t:"neu",txt:"Brick-and-mortar capex slows scale"}],traction:"$8M seed",new:false},
+  {id:"slang",name:"Slang.ai",country:"Colombia",city:"Bogotá",sector:"AI / SaaS",sub:"EdTech AI",stage:"Seed",founded:2017,employees:75,website:"slangapp.com",logoColor:"#10B981",desc:"Domain-specific English learning for professionals — engineering, healthcare, finance. AI personalizes content and pronunciation feedback at scale.",analog:"Duolingo for B2B · Speak",ai:true,copycat:true,hiring:true,raised:true,score:89,founders:[{name:"Diego Villegas",bg:"MIT PhD (Linguistics + ML)"},{name:"Kamran Khan",bg:"ex-McKinsey, Wharton"}],signals:[{t:"pos",txt:"Profitable on B2B contracts"},{t:"pos",txt:"Used by Globant, Bancolombia, EY"},{t:"pos",txt:"Generative AI roadmap (LLM tutor) shipping"},{t:"neu",txt:"Founders Colombian/US — some operations stateside"}],traction:"$8M seed (Kayyak, NXTP)",new:false},
+  {id:"truora",name:"Truora",country:"Colombia",city:"Bogotá",sector:"AI / SaaS",sub:"Identity / KYC",stage:"Seed",founded:2018,employees:90,website:"truora.com",logoColor:"#3A86FF",desc:"Background checks + WhatsApp identity verification across LATAM. Powers KYC for fintechs, marketplaces and logistics.",analog:"Onfido · Sumsub · Persona",ai:true,copycat:true,hiring:false,raised:true,score:85,founders:[{name:"Daniel Bilbao",bg:"ex-Bunny Inc, serial founder"},{name:"Maite Muniz",bg:"ex-Tappsi (Cabify)"}],signals:[{t:"pos",txt:"YC W19, raised $15M led by Propel"},{t:"pos",txt:"Built proprietary WhatsApp verification (unique to LATAM)"},{t:"neu",txt:"Late seed — could be too mature for LL pre-seed"}],traction:"$15M seed",new:false},
+  {id:"examedi",name:"Examedi",country:"Chile",city:"Santiago",sector:"Healthtech",sub:"At-home diagnostics",stage:"Seed",founded:2020,employees:88,website:"examedi.com",logoColor:"#5EE6A8",desc:"At-home medical exams + telehealth across Chile, Mexico and Colombia. Lab tests, vitals, imaging — booked in minutes.",analog:"Babylon · Ro · Headway (at-home labs)",ai:false,copycat:true,hiring:true,raised:true,score:86,founders:[{name:"José Antonio Sánchez",bg:"ex-Cornershop founding team"},{name:"Saiph Savage",bg:"Carnegie Mellon, healthtech"}],signals:[{t:"pos",txt:"Operational in 3 countries"},{t:"pos",txt:"Backed by Y Combinator (S21), Cornershop founders"},{t:"pos",txt:"Avg ticket 3x higher than digital telehealth comps"}],traction:"$9M seed",new:false},
+  {id:"talently",name:"Talently",country:"Peru",city:"Lima",sector:"AI / SaaS",sub:"Edtech upskilling",stage:"Seed",founded:2018,employees:52,website:"talently.tech",logoColor:"#A855F7",desc:"AI-powered IT upskilling and recruiting in Spanish. Trains junior developers and matches them to LATAM companies hiring remote.",analog:"Springboard · Lambda School (for LATAM)",ai:true,copycat:true,hiring:true,raised:true,score:84,founders:[{name:"Eduardo Aguila",bg:"ex-Wayra, Lima"},{name:"Andrea Maldonado",bg:"ed-tech operator"}],signals:[{t:"pos",txt:"Latin Leap portfolio (cross-check for LP context)"},{t:"pos",txt:"Profitable B2B revenue line"},{t:"neu",txt:"Heavy execution required vs. AI-only edtech"}],traction:"Latin Leap-backed",new:false},
+  {id:"aplazo",name:"Aplazo",country:"Mexico",city:"CDMX",sector:"Fintech",sub:"BNPL",stage:"Seed",founded:2020,employees:120,website:"aplazo.mx",logoColor:"#E85D2F",desc:"WhatsApp-first buy-now-pay-later for Mexican retail. Targets the 70% of Mexicans without a credit card.",analog:"Klarna · Affirm · Kueski Pay",ai:true,copycat:true,hiring:false,raised:true,score:82,founders:[{name:"Angel Peña",bg:"ex-AlphaCredit, ITAM"},{name:"Alex Wieland",bg:"ex-McKinsey FinServ"}],signals:[{t:"pos",txt:"Series A at $75M val (Oak HC/FT)"},{t:"pos",txt:"3,000+ merchant locations"},{t:"neu",txt:"Credit cycle exposure"}],traction:"$27M Series A",new:false},
+  {id:"buk",name:"Buk",country:"Chile",city:"Santiago",sector:"AI / SaaS",sub:"HR / payroll",stage:"Seed",founded:2017,employees:600,website:"buk.cl",logoColor:"#1E40AF",desc:"All-in-one HR and payroll for LATAM. Used by 10,000+ companies across Chile, Mexico, Colombia, Peru.",analog:"Gusto · Justworks · Rippling",ai:false,copycat:true,hiring:true,raised:true,score:80,founders:[{name:"Jaime Arrieta",bg:"ex-BCG, Stanford MBA"},{name:"Ricardo Sateler",bg:"ex-McKinsey"}],signals:[{t:"pos",txt:"Profitable, $50M+ ARR"},{t:"pos",txt:"Unicorn valuation (2022)"},{t:"neu",txt:"Too late stage for LL pre-seed mandate"}],traction:"Unicorn (Series A)",new:false},
+  {id:"foodology",name:"Foodology",country:"Colombia",city:"Bogotá",sector:"Foodtech",sub:"Cloud kitchens",stage:"Seed",founded:2020,employees:200,website:"foodology.delivery",logoColor:"#F97316",desc:"Operates virtual restaurant brands across LATAM cloud kitchens. Owns and runs the brands end-to-end.",analog:"Kitopi · Reef · Rebel Foods",ai:false,copycat:true,hiring:false,raised:true,score:74,founders:[{name:"Daniela Izquierdo",bg:"ex-Rappi"},{name:"Mateo Cardona",bg:"ex-Rappi"}],signals:[{t:"pos",txt:"Backed by Andreessen, Kaszek"},{t:"neu",txt:"Capital-intensive, post-Reef caution"}],traction:"$22M Series A",new:false},
+  {id:"keybe",name:"Keybe",country:"Colombia",city:"Medellín",sector:"AI / SaaS",sub:"Conversational AI",stage:"Seed",founded:2021,employees:38,website:"keybe.co",logoColor:"#7C3AED",desc:"AI sales agents for WhatsApp + Instagram. Handles inbound qualification, booking and follow-ups in Spanish across LATAM.",analog:"Sierra · Forethought (for LATAM)",ai:true,copycat:true,hiring:true,raised:true,score:90,founders:[{name:"Daniel Jokka",bg:"ex-Bunny Inc, serial founder"},{name:"Lucas Posada",bg:"AI engineer"}],signals:[{t:"pos",txt:"Latin Leap portfolio (cross-check)"},{t:"pos",txt:"Tripled ARR in 12 months"},{t:"pos",txt:"GPT-4o native conversation engine"}],traction:"Latin Leap-backed",new:false},
+  {id:"vozy",name:"Vozy",country:"Colombia",city:"Medellín",sector:"AI / SaaS",sub:"Voice AI",stage:"Seed",founded:2018,employees:80,website:"vozy.ai",logoColor:"#2563EB",desc:"Voice AI agents for LATAM contact centers — Spanish-native NLU, deployed in banking, telco, insurance.",analog:"Cresta · Replicant · PolyAI",ai:true,copycat:true,hiring:false,raised:true,score:88,founders:[{name:"Humberto Pertúz",bg:"PhD AI, ex-IBM Research"}],signals:[{t:"pos",txt:"Latin Leap portfolio"},{t:"pos",txt:"Deployed at Bancolombia, Claro"},{t:"pos",txt:"Spanish-native voice models, hard moat"}],traction:"Latin Leap + Bloomberg-covered",new:false},
+  {id:"morado",name:"Morado",country:"Colombia",city:"Bogotá",sector:"E-commerce",sub:"B2B marketplace",stage:"Seed",founded:2021,employees:65,website:"moradocolombia.com",logoColor:"#9333EA",desc:"B2B marketplace for beauty professionals. Stylists buy product wholesale, get financing and grow their salons.",analog:"Faire · Boxed (vertical: beauty)",ai:false,copycat:true,hiring:true,raised:true,score:81,founders:[{name:"Daniela López",bg:"ex-Rappi"},{name:"Juan Pablo Bedoya",bg:"e-commerce operator"}],signals:[{t:"pos",txt:"Latin Leap portfolio"},{t:"pos",txt:"GMV growing 20% MoM"},{t:"neu",txt:"Concentrated vertical"}],traction:"Latin Leap-backed",new:false},
+
+  // ---- DISCOVERY POOL (added when user clicks Run Live Discovery) ----
+  {id:"meru",name:"Meru",country:"Mexico",city:"CDMX",sector:"Fintech",sub:"Cross-border banking",stage:"Pre-seed",founded:2025,employees:7,website:"meru.mx",logoColor:"#10B981",desc:"USD-denominated digital banking for Mexican freelancers and remote workers earning in dollars. Get paid by Stripe, hold USD, spend in MXN.",analog:"Wise · Mercury · Deel (consumer)",ai:false,copycat:true,hiring:true,raised:true,score:93,founders:[{name:"Mariana Krueger",bg:"ex-Stori (Head of Growth), Wharton"},{name:"Daniel Saint",bg:"ex-Belvo, payments eng"}],signals:[{t:"pos",txt:"$2.1M pre-seed closing this month (sources)"},{t:"pos",txt:"3 LinkedIn job posts for SWE in last 14 days"},{t:"pos",txt:"600k freelancers earning in USD in MX (tailwind)"},{t:"neu",txt:"Crowded with Albo/Klar but USD-first is wedge"}],traction:"Pre-seed closing",new:true,discovered:"Crunchbase delta + LinkedIn signals"},
+  {id:"vela",name:"Vela",country:"Chile",city:"Santiago",sector:"AI / SaaS",sub:"AI agents (SMB ops)",stage:"Pre-seed",founded:2025,employees:5,website:"vela.cl",logoColor:"#F59E0B",desc:"AI accountant + admin assistant for Chilean SMBs. Pulls SII tax data, books expenses, files monthly forms via WhatsApp.",analog:"Pilot · Bench · Heru (for CL)",ai:true,copycat:true,hiring:true,raised:false,score:91,founders:[{name:"Tomás Vergara",bg:"ex-Cornershop founding eng"},{name:"Catalina Rojas",bg:"ex-NotCo product"}],signals:[{t:"pos",txt:"Launched 2 weeks ago — already 80 SMBs onboarded"},{t:"pos",txt:"Hiring AI eng + 1 ops in Santiago (LinkedIn)"},{t:"pos",txt:"Product Hunt #4 of the day (SaaS)"},{t:"neu",txt:"Solo or small team — execution risk"}],traction:"PMF signals · pre-raise",new:true,discovered:"Product Hunt + LinkedIn"},
+  {id:"agrofy",name:"Solto",country:"Colombia",city:"Medellín",sector:"AI / SaaS",sub:"Construction AI",stage:"Pre-seed",founded:2024,employees:9,website:"solto.ai",logoColor:"#EF4444",desc:"AI cost estimator for LATAM construction firms. Upload blueprints → automatic BOM + price feed from local suppliers.",analog:"Togal.AI · Procore (cost intelligence)",ai:true,copycat:true,hiring:true,raised:false,score:89,founders:[{name:"Felipe Ríos",bg:"ex-Habi (Tech lead)"},{name:"Andrés Ocampo",bg:"civil engineer, ex-Conconcreto"}],signals:[{t:"pos",txt:"Just exited stealth (Q1 2026)"},{t:"pos",txt:"3 paid pilots (Conconcreto, Constructora Bolívar)"},{t:"pos",txt:"Strong founder-market fit"},{t:"neu",txt:"Slow sales cycles in construction"}],traction:"3 paid pilots, pre-raise",new:true,discovered:"Founder LinkedIn post + AngelList"},
+  {id:"oriz",name:"Oriz",country:"Mexico",city:"Monterrey",sector:"Healthtech",sub:"AI diagnostics",stage:"Pre-seed",founded:2025,employees:6,website:"oriz.health",logoColor:"#06B6D4",desc:"AI radiology assistant for Mexican public hospitals. Pre-reads X-rays and CTs to prioritize urgent cases — first-of-its-kind ANVISA-track approval.",analog:"Aidoc · Annalise.ai",ai:true,copycat:true,hiring:false,raised:true,score:92,founders:[{name:"Dr. Mariana Treviño",bg:"radiologist, MD Anderson"},{name:"Pablo Salinas",bg:"ex-Google Brain, PhD CS"}],signals:[{t:"pos",txt:"$1.5M pre-seed from Cometa, ALLVP (TC report)"},{t:"pos",txt:"Pilot with IMSS Monterrey running"},{t:"pos",txt:"Founder is published radiologist — high signal"},{t:"warn",txt:"Regulatory timeline 12-18mo"}],traction:"$1.5M pre-seed",new:true,discovered:"Crunchbase delta · TechCrunch"},
+  {id:"saqi",name:"Saqi",country:"Peru",city:"Lima",sector:"Fintech",sub:"SMB capital",stage:"Pre-seed",founded:2024,employees:11,website:"saqi.pe",logoColor:"#D946EF",desc:"Working capital + business banking for Peruvian micro-merchants. Underwriting based on POS + Yape transaction data.",analog:"Konfío · Kueski · Pix (data underwriting)",ai:true,copycat:true,hiring:true,raised:false,score:83,founders:[{name:"Renato Espinosa",bg:"ex-Yape (BCP), HBS"},{name:"Lucia Roca",bg:"ex-Crehana, growth"}],signals:[{t:"pos",txt:"3.5M Yape users with thin file = TAM"},{t:"pos",txt:"Operational in 2 cities"},{t:"neu",txt:"Peru less prioritized in LL Pacific Alliance focus"},{t:"neu",txt:"Capital-intensive — needs debt facility"}],traction:"Soft launch, 200 merchants",new:true,discovered:"Wellfound + LinkedIn"},
+  {id:"vaca",name:"Vaca",country:"Mexico",city:"CDMX",sector:"Fintech",sub:"Embedded savings",stage:"Pre-seed",founded:2025,employees:4,website:"vaca.mx",logoColor:"#84CC16",desc:"Embedded group savings (‘tanda’) infrastructure for fintechs and neobanks. Lets any app add Mexican-style rotating savings clubs.",analog:"Pinch · Esusu (US analog) · DigiCohort",ai:false,copycat:true,hiring:true,raised:false,score:87,founders:[{name:"Sergio del Bosque",bg:"ex-Belvo, ex-Bitso"},{name:"Daniela Macías",bg:"ex-Klar, growth"}],signals:[{t:"pos",txt:"Tanda is $200B+ informal market in MX"},{t:"pos",txt:"3 LOIs from neobanks (sources)"},{t:"pos",txt:"Strong founder pedigree (Bitso, Klar, Belvo)"},{t:"warn",txt:"Regulatory ambiguity in MX for rotating credit"}],traction:"3 LOIs, building",new:true,discovered:"Founder Twitter + LinkedIn"},
+  {id:"tabi",name:"Tabi",country:"Colombia",city:"Bogotá",sector:"Healthtech",sub:"Women's health",stage:"Pre-seed",founded:2024,employees:8,website:"tabi.co",logoColor:"#EC4899",desc:"WhatsApp-first reproductive and menstrual health platform for Spanish-speaking LATAM. AI-curated content + telehealth + pharmacy.",analog:"Flo · Tia · Maven (LATAM consumer)",ai:true,copycat:true,hiring:true,raised:false,score:85,founders:[{name:"Valentina Toro",bg:"ex-Rappi product, Stanford GSB"},{name:"Camila Sáenz",bg:"OB-GYN"}],signals:[{t:"pos",txt:"40k WhatsApp subs in 6 months (organic)"},{t:"pos",txt:"Founder pair: clinical + consumer product"},{t:"pos",txt:"Plenna validates whitespace in MX"},{t:"neu",txt:"Monetization unclear pre-telehealth"}],traction:"40k organic users",new:true,discovered:"LinkedIn + Twitter network"},
+  {id:"orla",name:"Orla",country:"Argentina",city:"Buenos Aires",sector:"AI / SaaS",sub:"Sales AI",stage:"Pre-seed",founded:2024,employees:6,website:"orla.ai",logoColor:"#F43F5E",desc:"AI SDR that books meetings on LinkedIn + WhatsApp in Spanish and Portuguese. Targets LATAM B2B sales teams.",analog:"Artisan · 11x · Regie.ai",ai:true,copycat:true,hiring:false,raised:false,score:79,founders:[{name:"Federico Antoni",bg:"ex-Globant, AI eng"}],signals:[{t:"pos",txt:"Profitable from month 3"},{t:"pos",txt:"50 paying customers"},{t:"neu",txt:"Argentina HQ — less LL geographic priority"},{t:"warn",txt:"Solo founder risk"}],traction:"Bootstrapped, profitable",new:true,discovered:"Twitter / X · founder community"},
+  {id:"luala",name:"Luala",country:"Chile",city:"Santiago",sector:"Foodtech",sub:"Vertical SaaS",stage:"Pre-seed",founded:2025,employees:5,website:"luala.cl",logoColor:"#EAB308",desc:"All-in-one POS + inventory + delivery integration for LATAM restaurants — built for the WhatsApp ordering era.",analog:"Toast · Square for Restaurants",ai:false,copycat:true,hiring:true,raised:false,score:78,founders:[{name:"Sebastián Echeverría",bg:"ex-Cornershop"},{name:"Camila Vergara",bg:"ex-NotCo ops"}],signals:[{t:"pos",txt:"180 restaurants in pilot (Santiago + Concepción)"},{t:"pos",txt:"Strong Cornershop alumni network"},{t:"neu",txt:"Toast-like is well-funded space globally"}],traction:"180 restaurants pilot",new:true,discovered:"AngelList · founder LinkedIn"}
+];
+
+// ============================================================
+// i18n
+// ============================================================
+const I18N = {
+  en: {
+    "nav.discovery":"Discovery","nav.pipeline":"Pipeline","nav.insights":"Insights","nav.settings":"Settings",
+    "m1.l":"Startups in coverage","m2.l":"High-fit (score ≥ 85)","m3.l":"Coverage countries","m4.l":"Last scan",
+    "f.country":"Country","f.sector":"Sector","f.stage":"Stage","f.fit":"Thesis fit","f.flags":"Signals",
+    "sig.ai":"AI-native","sig.copy":"Asia/global analog","sig.hire":"Hiring surge","sig.raised":"Recently raised",
+    "d.memo":"AI investment memo","d.score":"Thesis-fit score breakdown","d.signals":"Signals & flags","d.founders":"Founders","d.sources":"Sources & evidence",
+    "hero.t":"AI-native sourcing for the next <em>generation</em> of Latin American founders.",
+    "hero.s":"Salto continuously scans the open web, accelerator batches, founder networks and funding signals across Mexico, Colombia, Chile and the Pacific Alliance — ranking every startup against the Latin Leap thesis in real time.",
+    "btn.discover":"Run Live Discovery","btn.export":"Export",
+    "disc.title":"Running live discovery","disc.sub":"Scanning 12 sources across Mexico, Colombia, Chile, Peru & Argentina…",
+  },
+  es: {
+    "nav.discovery":"Descubrimiento","nav.pipeline":"Pipeline","nav.insights":"Insights","nav.settings":"Ajustes",
+    "m1.l":"Startups en cobertura","m2.l":"Alto fit (≥ 85)","m3.l":"Países cubiertos","m4.l":"Último escaneo",
+    "f.country":"País","f.sector":"Sector","f.stage":"Etapa","f.fit":"Fit con tesis","f.flags":"Señales",
+    "sig.ai":"AI-native","sig.copy":"Análogo Asia/global","sig.hire":"Contratación activa","sig.raised":"Levantó recientemente",
+    "d.memo":"Memo de inversión AI","d.score":"Desglose del score","d.signals":"Señales y banderas","d.founders":"Fundadores","d.sources":"Fuentes y evidencia",
+    "hero.t":"Sourcing AI-native para la próxima <em>generación</em> de fundadores latinoamericanos.",
+    "hero.s":"Salto escanea continuamente la web abierta, batches de aceleradoras, redes de fundadores y señales de funding en México, Colombia, Chile y la Alianza del Pacífico — rankeando cada startup contra la tesis de Latin Leap en tiempo real.",
+    "btn.discover":"Ejecutar Descubrimiento","btn.export":"Exportar",
+    "disc.title":"Ejecutando descubrimiento en vivo","disc.sub":"Escaneando 12 fuentes en México, Colombia, Chile, Perú y Argentina…",
+  }
+};
+
+// ============================================================
+// State
+// ============================================================
+let state = {
+  lang:"en",
+  startups:STARTUPS.filter(s=>!s.new), // visible feed
+  filters:{country:new Set(),sector:new Set(),stage:new Set(),fit:"all",signals:new Set()},
+  sort:"score",
+  search:"",
+  selected:null,
+  discoveredIds:new Set()
+};
+
+// ============================================================
+// Helpers
+// ============================================================
+function getCountries(){return [...new Set(STARTUPS.map(s=>s.country))].sort()}
+function getSectors(){return [...new Set(STARTUPS.map(s=>s.sector))].sort()}
+function getStages(){return ["Pre-seed","Seed"]}
+function scoreClass(s){if(s>=90)return"score-90";if(s>=85)return"score-80";if(s>=75)return"score-70";return"score-low"}
+function logoStyle(s){return `background:${s.logoColor||"#333"};`}
+function tt(k){return (I18N[state.lang]&&I18N[state.lang][k])||k}
+
+// ============================================================
+// Render
+// ============================================================
+function renderFilters(){
+  const mkRow=(label,count,active,onClick)=>{const el=document.createElement("label");el.className="filter-opt"+(active?" active":"");el.innerHTML=`<span>${label}</span><span class="count">${count}</span>`;el.addEventListener("click",onClick);return el};
+  const cc=document.getElementById("filter-country");cc.innerHTML="";
+  getCountries().forEach(c=>{const n=STARTUPS.filter(s=>s.country===c).length;cc.appendChild(mkRow(c,n,state.filters.country.has(c),e=>{e.preventDefault();toggleSet(state.filters.country,c);renderFilters();renderFeed()}))});
+  const sc=document.getElementById("filter-sector");sc.innerHTML="";
+  getSectors().forEach(c=>{const n=STARTUPS.filter(s=>s.sector===c).length;sc.appendChild(mkRow(c,n,state.filters.sector.has(c),e=>{e.preventDefault();toggleSet(state.filters.sector,c);renderFilters();renderFeed()}))});
+  const stc=document.getElementById("filter-stage");stc.innerHTML="";
+  getStages().forEach(c=>{const n=STARTUPS.filter(s=>s.stage===c).length;stc.appendChild(mkRow(c,n,state.filters.stage.has(c),e=>{e.preventDefault();toggleSet(state.filters.stage,c);renderFilters();renderFeed()}))});
+}
+function toggleSet(s,v){s.has(v)?s.delete(v):s.add(v)}
+
+function passesFilters(s){
+  const f=state.filters;
+  if(f.country.size&&!f.country.has(s.country))return false;
+  if(f.sector.size&&!f.sector.has(s.sector))return false;
+  if(f.stage.size&&!f.stage.has(s.stage))return false;
+  if(f.fit!=="all"&&s.score<parseInt(f.fit))return false;
+  if(f.signals.has("ai")&&!s.ai)return false;
+  if(f.signals.has("copycat")&&!s.copycat)return false;
+  if(f.signals.has("hiring")&&!s.hiring)return false;
+  if(f.signals.has("raised")&&!s.raised)return false;
+  if(state.search){
+    const q=state.search.toLowerCase();
+    const hay=`${s.name} ${s.country} ${s.city} ${s.sector} ${s.sub} ${s.desc} ${s.analog} ${(s.founders||[]).map(f=>f.name+" "+f.bg).join(" ")}`.toLowerCase();
+    // simple semantic-ish: split tokens
+    const tokens=q.split(/\s+/).filter(t=>t.length>1);
+    let hits=0;tokens.forEach(t=>{if(hay.includes(t))hits++});
+    if(hits===0)return false;
+  }
+  return true;
+}
+
+function renderFeed(){
+  const feed=document.getElementById("feed");
+  let list=state.startups.filter(passesFilters);
+  // sort
+  if(state.sort==="score")list.sort((a,b)=>b.score-a.score);
+  else if(state.sort==="new")list.sort((a,b)=>(b.new?1:0)-(a.new?1:0)||b.score-a.score);
+  else if(state.sort==="momentum")list.sort((a,b)=>(b.hiring+b.raised)-(a.hiring+a.raised)||b.score-a.score);
+  else list.sort((a,b)=>a.name.localeCompare(b.name));
+  feed.innerHTML="";
+  document.getElementById("empty").style.display=list.length?"none":"block";
+  list.forEach(s=>feed.appendChild(card(s)));
+  // metrics
+  document.getElementById("m-total").textContent=state.startups.length;
+  document.getElementById("m-high").textContent=state.startups.filter(s=>s.score>=85).length;
+  const d=new Date();document.getElementById("m-last").textContent=`${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+}
+
+function card(s){
+  const el=document.createElement("article");
+  el.className="startup-card"+(s.new?" is-new":"");
+  el.innerHTML=`
+    <div class="startup-logo" style="${logoStyle(s)}">${s.name[0]}</div>
+    <div class="startup-body">
+      <h2>
+        ${s.name}
+        ${s.new?'<span class="badge new">New ✨</span>':''}
+        <span class="badge sector">${s.sector}</span>
+        ${s.ai?'<span class="badge" style="border-color:rgba(232,93,47,0.4);color:var(--accent)">AI</span>':''}
+      </h2>
+      <div class="startup-meta">
+        <span>📍 ${s.city}, ${s.country}</span>
+        <span>● ${s.stage}</span>
+        <span>👥 ${s.employees}</span>
+        <span>${s.traction||""}</span>
+      </div>
+      <div class="startup-desc">${s.desc}</div>
+      ${s.analog?`<div class="analog">⟶ LATAM analog of: ${s.analog}</div>`:''}
+    </div>
+    <div class="score-block">
+      <div class="score-circle ${scoreClass(s.score)}">
+        ${ring(s.score)}
+        <span class="v">${s.score}</span>
+      </div>
+      <div class="score-label">Thesis fit</div>
+    </div>`;
+  el.addEventListener("click",()=>openDrawer(s));
+  return el;
+}
+
+function ring(score){
+  const r=24,c=2*Math.PI*r,off=c-(score/100)*c;
+  return `<svg width="54" height="54" viewBox="0 0 54 54">
+    <circle cx="27" cy="27" r="${r}" stroke="rgba(255,255,255,0.07)" stroke-width="3" fill="none"/>
+    <circle cx="27" cy="27" r="${r}" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ============================================================
+// Drawer (startup profile)
+// ============================================================
+function openDrawer(s){
+  state.selected=s;
+  document.getElementById("d-logo").textContent=s.name[0];
+  document.getElementById("d-logo").setAttribute("style",`${logoStyle(s)};width:56px;height:56px;font-size:22px;border-radius:12px`);
+  document.getElementById("d-name").textContent=s.name;
+  const tags=document.getElementById("d-tags");tags.innerHTML="";
+  [s.sector,s.sub,s.stage,`${s.city}, ${s.country}`].forEach(t=>{const b=document.createElement("span");b.className="badge sector";b.textContent=t;tags.appendChild(b)});
+  if(s.ai){const b=document.createElement("span");b.className="badge";b.style.cssText="border-color:rgba(232,93,47,0.4);color:var(--accent)";b.textContent="AI-native";tags.appendChild(b)}
+
+  const facts=document.getElementById("d-facts");facts.innerHTML="";
+  [
+    ["Founded",s.founded],["Employees",`${s.employees}`],["Website",s.website],["Traction",s.traction||"—"],
+    ["Stage",s.stage],["Thesis fit",`${s.score}/100`]
+  ].forEach(([k,v])=>{const d=document.createElement("div");d.className="fact";d.innerHTML=`<div class="fact-label">${k}</div><div class="fact-val">${v}</div>`;facts.appendChild(d)});
+
+  // memo
+  document.getElementById("d-memo").innerHTML=memoFor(s);
+
+  // breakdown
+  const br=document.getElementById("d-breakdown");br.innerHTML="";
+  const breakdown=scoreBreakdown(s);
+  breakdown.forEach(([lbl,pct])=>{const r=document.createElement("div");r.className="score-row";r.innerHTML=`<div class="lbl">${lbl}</div><div class="score-bar"><div class="fill" style="width:${pct}%"></div></div><div class="pct">${pct}</div>`;br.appendChild(r)});
+
+  // signals
+  const sig=document.getElementById("d-signals");sig.innerHTML="";
+  s.signals.forEach(x=>{const d=document.createElement("div");d.className="signal "+(x.t==="pos"?"pos":x.t==="warn"?"neu":x.t==="neg"?"neg":"neu");d.innerHTML=`<div class="icon">${x.t==="pos"?"✓":x.t==="neg"?"✕":"!"}</div><div>${x.txt}</div>`;sig.appendChild(d)});
+
+  // founders
+  const fnd=document.getElementById("d-founders");fnd.innerHTML="";
+  (s.founders||[]).forEach(f=>{const d=document.createElement("div");d.className="signal";d.innerHTML=`<div class="icon" style="background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-family:'Fraunces',serif">${f.name[0]}</div><div><strong>${f.name}</strong> — ${f.bg}</div>`;fnd.appendChild(d)});
+
+  // sources
+  const src=document.getElementById("d-sources");src.innerHTML="";
+  const sources=[
+    `Crunchbase profile · auto-pulled ${new Date().toLocaleDateString()}`,
+    `LinkedIn company page · ${s.employees} employees · headcount trend tracked`,
+    `Web scrape · ${s.website}`,
+    s.discovered?`Discovery source: ${s.discovered}`:`Initial coverage source: AngelList + accelerator directory`,
+    `Founder LinkedIn check ✓ · ${(s.founders||[]).length} verified`
+  ];
+  sources.forEach(t=>{const d=document.createElement("div");d.className="signal";d.innerHTML=`<div class="icon" style="background:var(--surface-3);color:var(--text-muted)">⌗</div><div class="mono" style="font-size:12px">${t}</div>`;src.appendChild(d)});
+
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("backdrop").classList.add("open");
+}
+function closeDrawer(){
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("backdrop").classList.remove("open");
+}
+
+function memoFor(s){
+  // semi-templated, semi-personalized memo
+  const fitNarrative = s.score>=90 ? `<strong>Top-tier thesis fit.</strong>` : s.score>=85 ? `<strong>Strong thesis fit.</strong>` : s.score>=75 ? `<strong>Track-worthy.</strong>` : `<strong>Borderline.</strong>`;
+  const copy = s.copycat ? ` ${s.name} is a clean LATAM expression of a proven international playbook (${s.analog}), which directly maps to Latin Leap's copycat-with-unicorn-potential thesis.` : "";
+  const geo = ["Mexico","Colombia","Chile"].includes(s.country) ? ` Geography (${s.country}) is core to Latin Leap's Pacific Alliance focus.` : ` Geography (${s.country}) sits outside Latin Leap's primary Pacific Alliance focus but remains LATAM-relevant.`;
+  const ai = s.ai ? ` The AI-native posture aligns with Latin Leap's stated emphasis on AI-driven LATAM investments.` : ` The business is not AI-native today — there may be room to assist with an AI roadmap.`;
+  const stage = s.stage==="Pre-seed" ? ` Stage is ideal for Latin Leap's pre-seed mandate — early enough to lead or co-lead.` : s.stage==="Seed" ? ` Stage is within Latin Leap's seed range; check whether round is leadable.` : ` Stage may be too advanced for Latin Leap's pre-seed/seed sweet spot — consider for SPV or partner network.`;
+  const risk = (s.signals||[]).filter(x=>x.t==="neu"||x.t==="warn"||x.t==="neg").map(x=>x.txt).slice(0,2).join("; ");
+  const why = `<p><strong>Why this matters:</strong> ${s.desc}</p>`;
+  const tail = risk ? `<p><strong>Open questions:</strong> ${risk}.</p>` : "";
+  return `<p>${fitNarrative}${copy}${geo}${ai}${stage}</p>${why}<p><strong>Next step:</strong> Warm intro via the Latin Leap founder network (${s.country}). Recommend a 30-min call within 2 weeks to assess team depth and capital plan.</p>${tail}`;
+}
+
+function scoreBreakdown(s){
+  // weights aligned to LL thesis
+  const geo = ["Mexico","Colombia","Chile"].includes(s.country)?95:["Peru","Panama"].includes(s.country)?78:60;
+  const stageScore = s.stage==="Pre-seed"?95:s.stage==="Seed"?85:60;
+  const aiScore = s.ai?92:65;
+  const copyScore = s.copycat?90:55;
+  const momentum = Math.min(98, (s.hiring?40:0)+(s.raised?40:0)+s.score/3);
+  const team = s.founders && s.founders.length>=2 ? 88 : 72;
+  return [
+    ["Geography (Pacific Alliance)",geo],
+    ["Stage fit (pre-seed / seed)",stageScore],
+    ["AI / data leverage",aiScore],
+    ["Proven analog (copycat thesis)",copyScore],
+    ["Momentum (raise + hiring)",Math.round(momentum)],
+    ["Founder strength",team]
+  ];
+}
+
+// ============================================================
+// Live Discovery animation
+// ============================================================
+const DISCOVERY_LINES = [
+  {t:0,    txt:"› Initializing Salto sourcing engine...",cls:"info"},
+  {t:200,  txt:"› Loading thesis vector: latin-leap.v3 (Pacific Alliance, pre-seed/seed, AI-native, copycat-with-unicorn-potential)",cls:""},
+  {t:600,  txt:"› Connecting to 12 sources: Crunchbase, LinkedIn, Wellfound, Product Hunt, YC Directory, accelerator portfolios, El Mercurio Inversores, founder Twitter/X, RapidAPI Crunchbase, BuiltWith deltas, AngelList syndicates, Bloomberg Línea...",cls:""},
+  {t:1100, txt:"✓ All sources online",cls:"success"},
+  {t:1400, txt:"› Pulling Crunchbase delta (last 7 days, country IN [MX, CO, CL, PE], stage IN [pre-seed, seed])...",cls:""},
+  {t:1900, txt:"  → 47 new funding events found · 12 in scope",cls:"info"},
+  {t:2200, txt:"› Scanning LinkedIn job posts (SWE + Growth, last 14 days, LATAM)...",cls:""},
+  {t:2600, txt:"  → 213 LATAM hiring signals · 38 from companies <20 employees",cls:"info"},
+  {t:2900, txt:"› Cross-referencing Product Hunt LATAM launches...",cls:""},
+  {t:3200, txt:"  → 8 launches by Mexican/Chilean/Colombian founders",cls:"info"},
+  {t:3500, txt:"› Founder graph traversal (1-hop from current portfolio)...",cls:""},
+  {t:3900, txt:"  → 14 ex-Rappi, ex-Cornershop, ex-Bitso, ex-Belvo signals",cls:"info"},
+  {t:4200, txt:"› Deduplicating candidates against coverage database (16 known)...",cls:""},
+  {t:4500, txt:"✓ 9 net-new candidates",cls:"success"},
+  {t:4900, txt:"› Enriching candidate set with LLM (gpt-4o, 9 calls)...",cls:""},
+  {t:5300, txt:"  ⚡ Vela (Chile, AI / SaaS) — AI accountant for SMBs",cls:"accent"},
+  {t:5700, txt:"  ⚡ Meru (Mexico, Fintech) — USD banking for freelancers",cls:"accent"},
+  {t:6000, txt:"  ⚡ Solto (Colombia, AI / SaaS) — AI construction estimator",cls:"accent"},
+  {t:6300, txt:"  ⚡ Oriz (Mexico, Healthtech) — AI radiology for public hospitals",cls:"accent"},
+  {t:6600, txt:"  ⚡ Tabi (Colombia, Healthtech) — WhatsApp women's health",cls:"accent"},
+  {t:6900, txt:"  ⚡ Vaca (Mexico, Fintech) — embedded tanda infrastructure",cls:"accent"},
+  {t:7200, txt:"  ⚡ Saqi (Peru, Fintech) — POS-data underwriting",cls:"accent"},
+  {t:7400, txt:"  ⚡ Orla (Argentina, AI / SaaS) — AI SDR for LATAM",cls:"accent"},
+  {t:7600, txt:"  ⚡ Luala (Chile, Foodtech) — WhatsApp-era restaurant OS",cls:"accent"},
+  {t:7900, txt:"› Scoring candidates against thesis v3...",cls:""},
+  {t:8200, txt:"  Meru        93/100  ✓ HIGH FIT",cls:"success"},
+  {t:8350, txt:"  Oriz        92/100  ✓ HIGH FIT",cls:"success"},
+  {t:8500, txt:"  Vela        91/100  ✓ HIGH FIT",cls:"success"},
+  {t:8650, txt:"  Solto       89/100  ✓ HIGH FIT",cls:"success"},
+  {t:8800, txt:"  Vaca        87/100  ✓ STRONG FIT",cls:"success"},
+  {t:8950, txt:"  Tabi        85/100  ✓ STRONG FIT",cls:"success"},
+  {t:9100, txt:"  Saqi        83/100  · TRACK",cls:""},
+  {t:9250, txt:"  Luala       78/100  · TRACK",cls:""},
+  {t:9400, txt:"  Orla        79/100  · TRACK (Argentina, lower geo weight)",cls:"warn"},
+  {t:9700, txt:"› Persisting to coverage DB · firing Slack alert to #sourcing-pacific-alliance...",cls:""},
+  {t:10000,txt:"✓ Discovery complete. 9 new candidates added — 6 at score ≥ 85.",cls:"success"},
+];
+
+let discoveryRunning=false;
+function runDiscovery(){
+  if(discoveryRunning)return;
+  discoveryRunning=true;
+  const ov=document.getElementById("discovery");
+  ov.classList.add("open");
+  const term=document.getElementById("terminal");term.innerHTML="";
+  const fill=document.getElementById("disc-fill");
+  const pct=document.getElementById("disc-pct");
+  const total=DISCOVERY_LINES[DISCOVERY_LINES.length-1].t;
+  DISCOVERY_LINES.forEach(line=>{
+    setTimeout(()=>{
+      const div=document.createElement("div");
+      div.className="term-line "+(line.cls||"");
+      const now=new Date();
+      const ts=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+      div.innerHTML=`<span class="ts">${ts}</span>${line.txt}`;
+      term.appendChild(div);
+      term.scrollTop=term.scrollHeight;
+      const p=Math.round((line.t/total)*100);
+      fill.style.width=p+"%";pct.textContent=p+"%";
+    },line.t);
+  });
+  setTimeout(()=>{
+    // Add new startups to feed
+    const newOnes = STARTUPS.filter(s=>s.new && !state.discoveredIds.has(s.id));
+    newOnes.forEach(s=>state.discoveredIds.add(s.id));
+    state.startups = [...state.startups, ...newOnes];
+    state.sort="new";
+    document.getElementById("sort").value="new";
+    renderFeed();
+    document.getElementById("disc-title").textContent="✓ Discovery complete";
+    document.getElementById("disc-sub").textContent=`${newOnes.length} new high-relevance startups added to your feed.`;
+  },total+200);
+  setTimeout(()=>{
+    document.getElementById("discovery").classList.remove("open");
+    discoveryRunning=false;
+    // pulse the feed
+    window.scrollTo({top:document.querySelector(".main").offsetTop,behavior:"smooth"});
+  },total+2400);
+}
+
+// ============================================================
+// i18n apply
+// ============================================================
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(I18N[state.lang][k])el.textContent=I18N[state.lang][k]});
+  document.getElementById("hero-title").innerHTML=I18N[state.lang]["hero.t"];
+  document.getElementById("hero-sub").textContent=I18N[state.lang]["hero.s"];
+  document.getElementById("btn-discover-text").textContent=I18N[state.lang]["btn.discover"];
+  document.getElementById("btn-export-text").textContent=I18N[state.lang]["btn.export"];
+  document.getElementById("disc-title").textContent=I18N[state.lang]["disc.title"];
+  document.getElementById("disc-sub").textContent=I18N[state.lang]["disc.sub"];
+}
+
+// ============================================================
+// Wire up
+// ============================================================
+document.getElementById("run-discovery").addEventListener("click",runDiscovery);
+document.getElementById("drawer-close").addEventListener("click",closeDrawer);
+document.getElementById("backdrop").addEventListener("click",closeDrawer);
+document.getElementById("search").addEventListener("input",e=>{state.search=e.target.value;renderFeed()});
+document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;renderFeed()});
+document.getElementById("filter-fit").addEventListener("change",e=>{if(e.target.name==="fit"){state.filters.fit=e.target.value;document.querySelectorAll("#filter-fit .filter-opt").forEach(o=>o.classList.toggle("active",o.querySelector("input").checked));renderFeed()}});
+document.getElementById("filter-signals").addEventListener("change",e=>{const sg=e.target.dataset.signal;if(!sg)return;if(e.target.checked)state.filters.signals.add(sg);else state.filters.signals.delete(sg);e.target.parentElement.classList.toggle("active",e.target.checked);renderFeed()});
+
+document.getElementById("lang-toggle").addEventListener("click",e=>{const btn=e.target.closest("button[data-lang]");if(!btn)return;state.lang=btn.dataset.lang;document.querySelectorAll("#lang-toggle button").forEach(b=>b.classList.toggle("active",b===btn));applyLang()});
+
+document.getElementById("export-btn").addEventListener("click",()=>{
+  const rows = state.startups.filter(passesFilters).map(s=>({name:s.name,country:s.country,city:s.city,sector:s.sector,sub:s.sub,stage:s.stage,score:s.score,traction:s.traction||"",website:s.website,analog:s.analog||""}));
+  const header=Object.keys(rows[0]||{name:""}).join(",");
+  const csv=[header,...rows.map(r=>Object.values(r).map(v=>`"${(v+"").replace(/"/g,'""')}"`).join(","))].join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="salto-coverage.csv";a.click();
+});
+
+document.getElementById("d-track").addEventListener("click",()=>{
+  const s=state.selected;if(!s)return;
+  alert(`✓ ${s.name} added to pipeline → stage: First Contact.\n(In production, this writes to your CRM and creates a follow-up task.)`);
+});
+document.getElementById("d-intro").addEventListener("click",()=>{
+  const s=state.selected;if(!s)return;
+  const f=(s.founders||[])[0];
+  const subj=encodeURIComponent(`Latin Leap × ${s.name} — quick intro`);
+  const body=encodeURIComponent(`Hi ${f?f.name.split(" ")[0]:"team"},\n\nI'm with Latin Leap, the VC studio backing pre-seed and seed startups across Mexico, Colombia and Chile (we like to back proven copycat models with unicorn potential — ${s.analog ? "and "+s.name+" reads like a clean LATAM analog of "+s.analog+"." : "and "+s.name+" looks aligned with our thesis."})\n\nWould love 30 minutes in the next two weeks to learn more about traction in ${s.country} and how you're thinking about regional expansion.\n\nBest,\nLatin Leap team`);
+  window.open(`mailto:?subject=${subj}&body=${body}`);
+});
+
+// Search shortcut
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="k"){e.preventDefault();document.getElementById("search").focus()}if(e.key==="Escape"){closeDrawer();}});
+
+// Init
+renderFilters();
+renderFeed();
+applyLang();
+</script>
+</body>
+</html>
